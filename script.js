@@ -13,6 +13,19 @@ class QadaTracker {
         this.prayers = this.loadPrayers();
         this.stats = this.loadStats();
         
+        // Pagination settings
+        this.displayedPrayersCount = 0;
+        this.prayersPerPage = 20;
+        
+        // Prayer colors mapping
+        this.prayerColors = {
+            'Fajr': 'fajr',
+            'Dhuhr': 'dhuhr', 
+            'Asr': 'asr',
+            'Maghrib': 'maghrib',
+            'Isha': 'isha'
+        };
+        
         // Initialize tips array
         this.tips = [
             {
@@ -53,9 +66,11 @@ class QadaTracker {
         
         // Bind methods
         this.addPrayer = this.addPrayer.bind(this);
+        this.bulkAddPrayers = this.bulkAddPrayers.bind(this);
         this.completePrayer = this.completePrayer.bind(this);
         this.deletePrayer = this.deletePrayer.bind(this);
         this.clearAllPrayers = this.clearAllPrayers.bind(this);
+        this.loadMorePrayers = this.loadMorePrayers.bind(this);
         this.exportData = this.exportData.bind(this);
         this.importData = this.importData.bind(this);
         this.showNewTip = this.showNewTip.bind(this);
@@ -82,6 +97,9 @@ class QadaTracker {
         // Add prayer form
         document.getElementById('addPrayerBtn').addEventListener('click', this.addPrayer);
         
+        // Bulk add prayers
+        document.getElementById('bulkAddBtn').addEventListener('click', this.bulkAddPrayers);
+        
         // Prayer selection shortcut - Enter key
         document.getElementById('prayerSelect').addEventListener('keydown', (e) => {
             if (e.key === 'Enter') {
@@ -95,6 +113,9 @@ class QadaTracker {
                 this.addPrayer();
             }
         });
+        
+        // Load more prayers
+        document.getElementById('loadMoreBtn').addEventListener('click', this.loadMorePrayers);
         
         // Clear all prayers
         document.getElementById('clearAllBtn').addEventListener('click', this.clearAllPrayers);
@@ -116,6 +137,7 @@ class QadaTracker {
     setupDateInput() {
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('dateInput').value = today;
+        document.getElementById('endDate').value = today;
     }
     
     /**
@@ -242,6 +264,101 @@ class QadaTracker {
     }
     
     /**
+     * Bulk add missed prayers across date range
+     */
+    bulkAddPrayers() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        
+        if (!startDate || !endDate) {
+            this.showToast('Please select both start and end dates', 'warning');
+            return;
+        }
+        
+        const start = new Date(startDate);
+        const end = new Date(endDate);
+        
+        if (start > end) {
+            this.showToast('Start date cannot be after end date', 'warning');
+            return;
+        }
+        
+        if (end > new Date()) {
+            this.showToast('End date cannot be in the future', 'warning');
+            return;
+        }
+        
+        // Get selected prayers
+        const selectedPrayers = [];
+        const checkboxes = ['bulkFajr', 'bulkDhuhr', 'bulkAsr', 'bulkMaghrib', 'bulkIsha'];
+        
+        checkboxes.forEach(id => {
+            const checkbox = document.getElementById(id);
+            if (checkbox.checked) {
+                selectedPrayers.push(checkbox.value);
+            }
+        });
+        
+        if (selectedPrayers.length === 0) {
+            this.showToast('Please select at least one prayer type', 'warning');
+            return;
+        }
+        
+        // Calculate total prayers to add
+        const daysDiff = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+        const totalPrayers = daysDiff * selectedPrayers.length;
+        
+        const confirmation = confirm(
+            `This will add ${totalPrayers} prayers (${selectedPrayers.length} prayers × ${daysDiff} days). Continue?`
+        );
+        
+        if (!confirmation) return;
+        
+        // Generate all prayers
+        const newPrayers = [];
+        const currentDate = new Date(start);
+        
+        while (currentDate <= end) {
+            const dateString = currentDate.toISOString().split('T')[0];
+            
+            selectedPrayers.forEach(prayerName => {
+                newPrayers.push({
+                    id: this.generateId(),
+                    name: prayerName,
+                    date: dateString,
+                    addedAt: new Date().toISOString(),
+                    completed: false
+                });
+            });
+            
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+        
+        // Add to prayers array and sort
+        this.prayers = this.prayers.concat(newPrayers);
+        this.prayers.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        // Update stats
+        this.stats.totalMissed += newPrayers.length;
+        
+        // Reset pagination and update UI
+        this.displayedPrayersCount = 0;
+        this.savePrayers();
+        this.saveStats();
+        this.renderPrayers();
+        this.updateStats();
+        
+        // Reset form
+        checkboxes.forEach(id => {
+            document.getElementById(id).checked = false;
+        });
+        document.getElementById('startDate').value = '';
+        document.getElementById('endDate').value = new Date().toISOString().split('T')[0];
+        
+        this.showToast(`Successfully added ${totalPrayers} prayers! 🎉`);
+    }
+    
+    /**
      * Mark a prayer as completed
      * @param {string} prayerId - ID of the prayer to complete
      */
@@ -261,7 +378,8 @@ class QadaTracker {
         // Update stats
         this.stats.completed++;
         
-        // Save and update UI
+        // Reset pagination and update UI
+        this.displayedPrayersCount = 0;
         this.savePrayers();
         this.saveStats();
         this.renderPrayers();
@@ -294,7 +412,8 @@ class QadaTracker {
         // Update stats (decrease total missed since it was a mistake)
         this.stats.totalMissed = Math.max(0, this.stats.totalMissed - 1);
         
-        // Save and update UI
+        // Reset pagination and update UI
+        this.displayedPrayersCount = 0;
         this.savePrayers();
         this.saveStats();
         this.renderPrayers();
@@ -321,7 +440,8 @@ class QadaTracker {
         // Clear prayers array
         this.prayers = [];
         
-        // Save and update UI
+        // Reset pagination and update UI
+        this.displayedPrayersCount = 0;
         this.savePrayers();
         this.renderPrayers();
         this.updateStats();
@@ -330,19 +450,77 @@ class QadaTracker {
     }
     
     /**
-     * Format date for display
+     * Convert Gregorian date to Hijri
+     * @param {Date} gregorianDate - Gregorian date
+     * @returns {Object} Hijri date object
+     */
+    gregorianToHijri(gregorianDate) {
+        // Simple Hijri conversion (approximate)
+        // Hijri epoch is July 16, 622 CE
+        const hijriEpoch = new Date(622, 6, 16);
+        const diffTime = gregorianDate - hijriEpoch;
+        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+        
+        // Hijri year is approximately 354.37 days
+        const hijriYear = Math.floor(diffDays / 354.37) + 1;
+        const dayOfYear = Math.floor(diffDays % 354.37);
+        
+        // Hijri months (approximate days)
+        const months = [
+            { name: 'Muharram', days: 30 },
+            { name: 'Safar', days: 29 },
+            { name: 'Rabi\' al-Awwal', days: 30 },
+            { name: 'Rabi\' al-Thani', days: 29 },
+            { name: 'Jumada al-Awwal', days: 30 },
+            { name: 'Jumada al-Thani', days: 29 },
+            { name: 'Rajab', days: 30 },
+            { name: 'Sha\'ban', days: 29 },
+            { name: 'Ramadan', days: 30 },
+            { name: 'Shawwal', days: 29 },
+            { name: 'Dhu al-Qi\'dah', days: 30 },
+            { name: 'Dhu al-Hijjah', days: 29 }
+        ];
+        
+        let remainingDays = dayOfYear;
+        let hijriMonth = 1;
+        
+        for (let i = 0; i < months.length; i++) {
+            if (remainingDays <= months[i].days) {
+                hijriMonth = i + 1;
+                break;
+            }
+            remainingDays -= months[i].days;
+        }
+        
+        const hijriDay = Math.max(1, remainingDays);
+        
+        return {
+            year: hijriYear,
+            month: hijriMonth,
+            day: hijriDay,
+            monthName: months[hijriMonth - 1].name
+        };
+    }
+    
+    /**
+     * Format date for display with both Gregorian and Hijri
      * @param {string} dateString - Date string to format
      * @returns {string} Formatted date
      */
     formatDate(dateString) {
         try {
             const date = new Date(dateString);
-            return date.toLocaleDateString('en-US', {
+            const gregorian = date.toLocaleDateString('en-US', {
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
                 weekday: 'long'
             });
+            
+            const hijri = this.gregorianToHijri(date);
+            const hijriString = `${hijri.day} ${hijri.monthName} ${hijri.year} AH`;
+            
+            return `${gregorian} (${hijriString})`;
         } catch (error) {
             return dateString;
         }
@@ -372,11 +550,12 @@ class QadaTracker {
     }
     
     /**
-     * Render the prayers list
+     * Render the prayers list with pagination
      */
     renderPrayers() {
         const container = document.getElementById('prayersList');
         const clearAllBtn = document.getElementById('clearAllBtn');
+        const loadMoreContainer = document.getElementById('loadMoreContainer');
         
         // Show/hide clear all button
         clearAllBtn.style.display = this.prayers.length > 0 ? 'flex' : 'none';
@@ -393,48 +572,88 @@ class QadaTracker {
                     <p class="empty-subtext">Add a missed prayer to get started</p>
                 </div>
             `;
+            loadMoreContainer.style.display = 'none';
             return;
         }
         
-        const prayersHtml = this.prayers.map(prayer => `
-            <div class="prayer-item" data-id="${prayer.id}">
-                <div class="prayer-info">
-                    <div class="prayer-name">${prayer.name}</div>
-                    <div class="prayer-date">
-                        ${this.formatDate(prayer.date)}
-                        <span style="color: var(--gray-400); margin-left: 8px;">
-                            (${this.getRelativeTime(prayer.date)})
-                        </span>
+        // Reset pagination when called without load more
+        if (this.displayedPrayersCount === 0) {
+            this.displayedPrayersCount = Math.min(this.prayersPerPage, this.prayers.length);
+        }
+        
+        const displayPrayers = this.prayers.slice(0, this.displayedPrayersCount);
+        
+        const prayersHtml = displayPrayers.map(prayer => {
+            const colorClass = this.prayerColors[prayer.name] || 'primary';
+            return `
+                <div class="prayer-item" data-id="${prayer.id}">
+                    <div class="prayer-info">
+                        <div class="prayer-name">
+                            <span class="prayer-badge ${colorClass}"></span>
+                            ${prayer.name}
+                        </div>
+                        <div class="prayer-date">
+                            ${this.formatDate(prayer.date)}
+                            <span style="color: var(--gray-400); margin-left: 8px;">
+                                (${this.getRelativeTime(prayer.date)})
+                            </span>
+                        </div>
+                    </div>
+                    <div class="prayer-actions">
+                        <button 
+                            class="btn btn-success" 
+                            onclick="qadaTracker.completePrayer('${prayer.id}')"
+                            title="Mark as completed"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9 12l2 2 4-4"></path>
+                                <path d="M21 12c.552 0 1-.449 1-1V5c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v6c0 .551.448 1 1 1h18z"></path>
+                            </svg>
+                            Complete
+                        </button>
+                        <button 
+                            class="btn btn-secondary" 
+                            onclick="qadaTracker.deletePrayer('${prayer.id}')"
+                            title="Delete prayer"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3,6 5,6 21,6"></polyline>
+                                <path d="M19,6V20A2,2 0 0,1 17,20H7A2,2 0 0,1 5,20V6M8,6V4A2,2 0 0,1 10,2H14A2,2 0 0,1 16,2V4"></path>
+                            </svg>
+                            Delete
+                        </button>
                     </div>
                 </div>
-                <div class="prayer-actions">
-                    <button 
-                        class="btn btn-success" 
-                        onclick="qadaTracker.completePrayer('${prayer.id}')"
-                        title="Mark as completed"
-                    >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M9 12l2 2 4-4"></path>
-                            <path d="M21 12c.552 0 1-.449 1-1V5c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v6c0 .551.448 1 1 1h18z"></path>
-                        </svg>
-                        Complete
-                    </button>
-                    <button 
-                        class="btn btn-secondary" 
-                        onclick="qadaTracker.deletePrayer('${prayer.id}')"
-                        title="Delete prayer"
-                    >
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polyline points="3,6 5,6 21,6"></polyline>
-                            <path d="M19,6V20A2,2 0 0,1 17,20H7A2,2 0 0,1 5,20V6M8,6V4A2,2 0 0,1 10,2H14A2,2 0 0,1 16,2V4"></path>
-                        </svg>
-                        Delete
-                    </button>
-                </div>
-            </div>
-        `).join('');
+            `;
+        }).join('');
         
         container.innerHTML = prayersHtml;
+        
+        // Show/hide load more button
+        if (this.displayedPrayersCount < this.prayers.length) {
+            loadMoreContainer.style.display = 'block';
+            const remainingCount = this.prayers.length - this.displayedPrayersCount;
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            loadMoreBtn.innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6,9 12,15 18,9"></polyline>
+                </svg>
+                Load ${Math.min(this.prayersPerPage, remainingCount)} More Prayers (${remainingCount} remaining)
+            `;
+        } else {
+            loadMoreContainer.style.display = 'none';
+        }
+    }
+    
+    /**
+     * Load more prayers for pagination
+     */
+    loadMorePrayers() {
+        this.displayedPrayersCount = Math.min(
+            this.displayedPrayersCount + this.prayersPerPage, 
+            this.prayers.length
+        );
+        this.renderPrayers();
     }
     
     /**
@@ -556,7 +775,8 @@ class QadaTracker {
                     completed: data.stats.completed || 0
                 };
                 
-                // Save and update UI
+                // Reset pagination and update UI
+                this.displayedPrayersCount = 0;
                 this.savePrayers();
                 this.saveStats();
                 this.renderPrayers();
