@@ -67,6 +67,7 @@ class QadaTracker {
         // Bind methods
         this.addPrayer = this.addPrayer.bind(this);
         this.bulkAddPrayers = this.bulkAddPrayers.bind(this);
+        this.quickAddPrayers = this.quickAddPrayers.bind(this);
         this.completePrayer = this.completePrayer.bind(this);
         this.deletePrayer = this.deletePrayer.bind(this);
         this.clearAllPrayers = this.clearAllPrayers.bind(this);
@@ -74,6 +75,7 @@ class QadaTracker {
         this.exportData = this.exportData.bind(this);
         this.importData = this.importData.bind(this);
         this.showNewTip = this.showNewTip.bind(this);
+        this.switchTab = this.switchTab.bind(this);
         
         // Initialize app
         this.init();
@@ -85,6 +87,7 @@ class QadaTracker {
     init() {
         this.setupEventListeners();
         this.setupDateInput();
+        this.setupTabs();
         this.renderPrayers();
         this.updateStats();
         this.showRandomTip();
@@ -99,6 +102,9 @@ class QadaTracker {
         
         // Bulk add prayers
         document.getElementById('bulkAddBtn').addEventListener('click', this.bulkAddPrayers);
+        
+        // Quick add prayers
+        document.getElementById('quickAddBtn').addEventListener('click', this.quickAddPrayers);
         
         // Prayer selection shortcut - Enter key
         document.getElementById('prayerSelect').addEventListener('keydown', (e) => {
@@ -138,6 +144,33 @@ class QadaTracker {
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('dateInput').value = today;
         document.getElementById('endDate').value = today;
+    }
+    
+    /**
+     * Setup tab functionality
+     */
+    setupTabs() {
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tabId = btn.getAttribute('data-tab');
+                this.switchTab(tabId);
+            });
+        });
+    }
+    
+    /**
+     * Switch between tabs
+     * @param {string} tabId - ID of the tab to show
+     */
+    switchTab(tabId) {
+        // Remove active class from all tabs and panes
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+        
+        // Add active class to selected tab and pane
+        document.querySelector(`[data-tab="${tabId}"]`).classList.add('active');
+        document.getElementById(tabId).classList.add('active');
     }
     
     /**
@@ -356,6 +389,81 @@ class QadaTracker {
         document.getElementById('endDate').value = new Date().toISOString().split('T')[0];
         
         this.showToast(`Successfully added ${totalPrayers} prayers! 🎉`);
+    }
+    
+    /**
+     * Quick add prayers by count
+     */
+    quickAddPrayers() {
+        const prayerCounts = {
+            'Fajr': parseInt(document.getElementById('quickFajr').value) || 0,
+            'Dhuhr': parseInt(document.getElementById('quickDhuhr').value) || 0,
+            'Asr': parseInt(document.getElementById('quickAsr').value) || 0,
+            'Maghrib': parseInt(document.getElementById('quickMaghrib').value) || 0,
+            'Isha': parseInt(document.getElementById('quickIsha').value) || 0
+        };
+        
+        const totalCount = Object.values(prayerCounts).reduce((sum, count) => sum + count, 0);
+        
+        if (totalCount === 0) {
+            this.showToast('Please enter at least one prayer count', 'warning');
+            return;
+        }
+        
+        const confirmation = confirm(
+            `This will add ${totalCount} prayers to your pending list. The prayers will be dated from today backwards. Continue?`
+        );
+        
+        if (!confirmation) return;
+        
+        // Generate prayers starting from today going backwards
+        const newPrayers = [];
+        const today = new Date();
+        let dateOffset = 0;
+        
+        Object.entries(prayerCounts).forEach(([prayerName, count]) => {
+            for (let i = 0; i < count; i++) {
+                const prayerDate = new Date(today);
+                prayerDate.setDate(today.getDate() - dateOffset);
+                const dateString = prayerDate.toISOString().split('T')[0];
+                
+                newPrayers.push({
+                    id: this.generateId(),
+                    name: prayerName,
+                    date: dateString,
+                    addedAt: new Date().toISOString(),
+                    completed: false
+                });
+                
+                dateOffset++;
+            }
+        });
+        
+        // Add to prayers array and sort
+        this.prayers = this.prayers.concat(newPrayers);
+        this.prayers.sort((a, b) => new Date(a.date) - new Date(b.date));
+        
+        // Update stats
+        this.stats.totalMissed += newPrayers.length;
+        
+        // Reset pagination and update UI
+        this.displayedPrayersCount = 0;
+        this.savePrayers();
+        this.saveStats();
+        this.renderPrayers();
+        this.updateStats();
+        
+        // Reset form
+        document.getElementById('quickFajr').value = '';
+        document.getElementById('quickDhuhr').value = '';
+        document.getElementById('quickAsr').value = '';
+        document.getElementById('quickMaghrib').value = '';
+        document.getElementById('quickIsha').value = '';
+        
+        // Switch to dashboard to see results
+        this.switchTab('dashboard');
+        
+        this.showToast(`Successfully added ${totalCount} prayers! 🎉`);
     }
     
     /**
