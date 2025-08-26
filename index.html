@@ -388,6 +388,80 @@
             </div>
         </div>
 
+        <!-- Disclaimers Modal -->
+        <div id="disclaimersModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Important Disclaimers</h3>
+                    <button id="closeDisclaimersBtn" class="btn btn-secondary btn-sm">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                        Close
+                    </button>
+                </div>
+                <div id="disclaimersContent" class="disclaimers-content">
+                    <div class="disclaimer-item">
+                        <h4 class="disclaimer-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                            </svg>
+                            Religious Guidance
+                        </h4>
+                        <p class="disclaimer-text">This app is designed as a simple tool to help Muslims track and complete their missed prayers (Qada Salah). It does not replace religious guidance or rulings. For specific fiqh questions, please consult a qualified scholar.</p>
+                    </div>
+                    
+                    <div class="disclaimer-item">
+                        <h4 class="disclaimer-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12,6 12,12 16,14"></polyline>
+                            </svg>
+                            Accuracy
+                        </h4>
+                        <p class="disclaimer-text">The calculations and tips provided in this app are based on general Islamic guidance. They may not cover every school of thought or personal circumstance. Please verify with your local Imam or scholar if you are unsure.</p>
+                    </div>
+                    
+                    <div class="disclaimer-item">
+                        <h4 class="disclaimer-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="8.5" cy="7" r="4"></circle>
+                                <line x1="20" y1="8" x2="20" y2="14"></line>
+                                <line x1="23" y1="11" x2="17" y2="11"></line>
+                            </svg>
+                            Personal Responsibility
+                        </h4>
+                        <p class="disclaimer-text">Every Muslim is personally responsible for fulfilling their Salah obligations. This app is a support tool only. Using it does not absolve one from the responsibility of performing Salah correctly and on time.</p>
+                    </div>
+                    
+                    <div class="disclaimer-item">
+                        <h4 class="disclaimer-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <circle cx="12" cy="16" r="1"></circle>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            Data Storage
+                        </h4>
+                        <p class="disclaimer-text">Your data is stored locally in your browser (or account) for convenience. Please note this is not a secure or permanent storage system. Use at your own discretion.</p>
+                    </div>
+                    
+                    <div class="disclaimer-item">
+                        <h4 class="disclaimer-title">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                            </svg>
+                            Encouragement
+                        </h4>
+                        <p class="disclaimer-text">This app is meant to encourage Muslims to stay motivated in their Qada journey. May Allah ﷻ accept your efforts and grant you steadfastness.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Data Management Section -->
         <div class="data-section">
             <h2 class="section-title">
@@ -417,6 +491,26 @@
                     Log Out
                 </button>
             </div>
+        </div>
+
+        <!-- Disclaimers Section -->
+        <div class="disclaimers-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                Important Information
+            </h2>
+            <p class="disclaimers-intro">Please read these important disclaimers before using this app.</p>
+            <button id="viewDisclaimersBtn" class="btn btn-outline">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                View Disclaimers
+            </button>
         </div>
 
         <!-- Toast Notifications -->

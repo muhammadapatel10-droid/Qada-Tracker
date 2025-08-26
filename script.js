@@ -368,6 +368,26 @@ class QadaTracker {
                 }
             });
         }
+
+        // Disclaimers modal handlers
+        const viewDisclaimersBtn = document.getElementById('viewDisclaimersBtn');
+        const closeDisclaimersBtn = document.getElementById('closeDisclaimersBtn');
+        const disclaimersModal = document.getElementById('disclaimersModal');
+        
+        if (viewDisclaimersBtn) {
+            viewDisclaimersBtn.addEventListener('click', () => this.showDisclaimers());
+        }
+        if (closeDisclaimersBtn) {
+            closeDisclaimersBtn.addEventListener('click', () => this.hideDisclaimers());
+        }
+        if (disclaimersModal) {
+            // Close modal when clicking outside
+            disclaimersModal.addEventListener('click', (e) => {
+                if (e.target.id === 'disclaimersModal') {
+                    this.hideDisclaimers();
+                }
+            });
+        }
     }
     
     /**
@@ -1104,6 +1124,26 @@ class QadaTracker {
      */
     hideAllTips() {
         const modal = document.getElementById('allTipsModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    /**
+     * Show disclaimers modal
+     */
+    showDisclaimers() {
+        const modal = document.getElementById('disclaimersModal');
+        if (modal) {
+            modal.style.display = 'block';
+        }
+    }
+    
+    /**
+     * Hide disclaimers modal
+     */
+    hideDisclaimers() {
+        const modal = document.getElementById('disclaimersModal');
         if (modal) {
             modal.style.display = 'none';
         }

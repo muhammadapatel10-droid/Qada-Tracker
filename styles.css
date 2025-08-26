@@ -960,6 +960,63 @@ body {
     font-weight: 500;
 }
 
+/* Disclaimers Section */
+.disclaimers-section {
+    background: var(--card-color);
+    padding: var(--spacing-6);
+    border-radius: var(--border-radius-lg);
+    margin-bottom: var(--spacing-6);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--gray-200);
+}
+
+.disclaimers-intro {
+    color: var(--text-secondary);
+    margin: var(--spacing-4) 0;
+    font-size: var(--font-size-sm);
+}
+
+/* Disclaimers Modal */
+.disclaimers-content {
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: var(--spacing-4) 0;
+}
+
+.disclaimer-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--border-radius-md);
+    padding: var(--spacing-5);
+    margin-bottom: var(--spacing-4);
+}
+
+.disclaimer-item:last-child {
+    margin-bottom: 0;
+}
+
+.disclaimer-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: var(--spacing-3);
+}
+
+.disclaimer-title svg {
+    color: var(--primary-color);
+    flex-shrink: 0;
+}
+
+.disclaimer-text {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    font-size: var(--font-size-sm);
+    margin: 0;
+}
+
 /* Mobile responsive styles for tips */
 @media (max-width: 768px) {
     .tip-header {
@@ -981,5 +1038,17 @@ body {
     .auth-container {
         padding: var(--spacing-6);
         margin: var(--spacing-4);
+    }
+    
+    .disclaimers-content {
+        max-height: 60vh;
+    }
+    
+    .disclaimer-item {
+        padding: var(--spacing-4);
+    }
+    
+    .disclaimer-title {
+        font-size: var(--font-size-base);
     }
 }
