@@ -1,0 +1,79 @@
+Category 1 – Importance of Salah & Qada
+
+The Messenger of Allah ﷺ said:
+“Whoever reads two Salahs in one time without a valid excuse, has reached one of the doors of major sins.” (Mustadrak:1020)
+
+Salah is never excused: an adult Muslim should never intentionally miss a single prayer.
+
+If a Salah is missed, it becomes obligatory (fard) to make it up as soon as possible. Delaying Qada unnecessarily is also a sin.
+
+The Prophet ﷺ said: “The expiation for a man who slept and missed the prayer or forgot it is to pray it when he remembers it.” (Nasaa’i:615)
+
+Category 2 – When Qada Salah Can Be Performed
+
+Qada Salah can be prayed at any time, except three Makrūh times:
+
+Sunrise (as the sun rises)
+
+Zenith (about 10 minutes before Dhuhr begins)
+
+Sunset (as the sun is setting – except ‘Asr of the same day)
+
+Sunnah of Fajr (of the same day) can only be made up after Ishrāq until midday. After midday, there is no Qada for Fajr Sunnah.
+
+Category 3 – Calculating & Organising Missed Prayers
+
+Estimate how many Salah you’ve missed since puberty. Don’t lose courage if the number is very high — remain steadfast and hope in Allah’s mercy.
+
+If unsure of the exact number, be cautious: estimate on the higher side and consult a local scholar.
+
+When offering many unknown missed prayers, make the intention:
+“I am making up my 1st missed Fajr Salah”,
+“I am making up my 1st missed Dhuhr Salah”, and so on.
+Each time you complete one, the “next” missed prayer moves into 1st position.
+
+Category 4 – Practical Methods
+
+One easy method is to perform one day’s Qada each day: before or after each current Salah, pray the missed prayer of that time.
+
+For large backlogs, you can also pray five Qada in one sitting daily. Example: pray all five missed prayers for one past day, alongside your current five.
+
+If you die while in the process of catching up Qada, there is strong hope in Allah’s mercy that you will be forgiven, because you were sincerely fulfilling your duty.
+
+Category 5 – Time-Saving Adjustments
+
+To complete Qada faster, one may shorten some Sunnah elements (with scholarly approval):
+
+Omit Thana
+
+Skip Ta’awwuz and Basmala
+
+Recite only 1 Tasbeeh in Ruku and Sajdah
+
+In 3rd/4th Rakʿah, say SubhanAllah three times instead of Surah Fatiha
+
+Shorter Durud in Tashahhud
+
+Exception: Witr must be done in full with Surah Fatiha and another Surah.
+
+Category 6 – Encouragement
+
+Make a firm intention to never miss Salah again and to complete all missed ones.
+
+The Prophet ﷺ said: “The intention of a believer is better than his action.”
+
+“The one who repents from sin is like one who did not sin.”
+
+Allah says: “Call upon Me; I will respond to you.” (Qur’an 40:60)
+
+If missed while travelling, make up as a traveller: Dhuhr, Asr, Isha as 2 rakʿah each.
+
+✍️ Copy-Paste Prompt for Replit Agent
+Please add a rotating "Guidance Tips" box to my Qada Tracker app. 
+
+- Display short tips (one at a time, rotating every 20 seconds) with an option for "Next Tip".
+- Use the following tips grouped into categories:
+[Insert the 19 tips listed above].
+
+- Make sure the tips box is styled consistently with the rest of the app (green/white clean design).
+- Allow users to expand to view all tips in a scrollable list.

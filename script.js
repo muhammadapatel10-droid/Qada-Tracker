@@ -26,43 +26,23 @@ class QadaTracker {
             'Isha': 'isha'
         };
         
-        // Initialize tips array
-        this.tips = [
-            {
-                text: "Remember, making up missed prayers (Qada) is an obligation. Start with the oldest missed prayers first and be consistent in your efforts.",
-                encouragement: "May Allah accept your prayers and make it easy for you. 🤲"
-            },
-            {
-                text: "Prophet Muhammad (peace be upon him) said: 'The first thing a person will be questioned about on the Day of Judgment is their prayer.'",
-                encouragement: "Your effort to make up missed prayers shows your commitment to Allah. 🌟"
-            },
-            {
-                text: "Set aside specific times for making up prayers. Even 10-15 minutes daily can help you catch up gradually.",
-                encouragement: "Consistency is better than quantity. Keep going! 💪"
-            },
-            {
-                text: "Make du'a after each made-up prayer, asking Allah for forgiveness and strength to be punctual with future prayers.",
-                encouragement: "Every prayer you complete brings you closer to Allah's mercy. 🤲"
-            },
-            {
-                text: "Don't feel overwhelmed by the number. Allah is Most Forgiving and appreciates sincere efforts to make up missed prayers.",
-                encouragement: "Allah sees your efforts and will reward your sincerity. ✨"
-            },
-            {
-                text: "Consider making up prayers during blessed times like between Maghrib and Isha, or after Fajr.",
-                encouragement: "Blessed times bring extra spiritual benefits. You're doing great! 🌙"
-            },
-            {
-                text: "Keep track of your progress to stay motivated. Seeing completed prayers adds up gives a sense of accomplishment.",
-                encouragement: "Every tick mark is a step towards spiritual completion. Keep it up! 📈"
-            },
-            {
-                text: "If you're unsure about the exact number, make an estimate and ask Allah for forgiveness. Intention matters most.",
-                encouragement: "Allah knows your heart and accepts sincere repentance. 💚"
-            }
+        // Initialize guidance tips array
+        this.guidanceTips = [
+            'The Messenger of Allah ﷺ said: *"Whoever reads two Salahs in one time without a valid excuse, has reached one of the doors of major sins."* (Mustadrak:1020)',
+            'Salah is never excused: an adult Muslim should never intentionally miss a single prayer.',
+            'If a Salah is missed, it becomes **obligatory (fard)** to make it up as soon as possible. Delaying Qada unnecessarily is also a sin.',
+            'Qada Salah can be prayed at **any time**, except three Makrūh times: • Sunrise (as the sun rises) • Zenith (about 10 minutes before Dhuhr begins) • Sunset (as the sun is setting – except \'Asr of the same day)',
+            'Estimate how many Salah you\'ve missed Don\'t lose courage if the number is very high — remain steadfast and hope in Allah\'s mercy.',
+            'If unsure of the exact number, be cautious: estimate on the **higher side** and consult a local scholar.',
+            'When offering many unknown missed prayers, make the intention: *"I am making up my 1st missed Fajr Salah"*, *"I am making up my 1st missed Dhuhr Salah"*, and so on. Each time you complete one, the "next" missed prayer moves into 1st position.',
+            'If you die while in the process of catching up Qada, there is strong hope in Allah\'s mercy that you will be forgiven, because you were sincerely fulfilling your duty.',
+            'To complete Qada faster, one may shorten some Sunnah elements (with scholarly approval)',
+            'Make a firm intention to never miss Salah again and to complete all missed ones.',
+            'If missed while travelling, make up as a traveller: Dhuhr, Asr, Isha as 2 rakʿah each.'
         ];
         
         this.currentTipIndex = 0;
+        this.tipRotationInterval = null;
         
         // Bind methods
         this.addPrayer = this.addPrayer.bind(this);
@@ -79,6 +59,7 @@ class QadaTracker {
         
         // Initialize app
         this.init();
+        this.startTipRotation();
     }
     
     /**
@@ -135,6 +116,26 @@ class QadaTracker {
         
         // Tips
         document.getElementById('newTipBtn').addEventListener('click', this.showNewTip);
+        
+        // View all tips functionality
+        const viewAllTipsBtn = document.getElementById('viewAllTipsBtn');
+        const closeAllTipsBtn = document.getElementById('closeAllTipsBtn');
+        const allTipsModal = document.getElementById('allTipsModal');
+        
+        if (viewAllTipsBtn) {
+            viewAllTipsBtn.addEventListener('click', () => this.showAllTips());
+        }
+        if (closeAllTipsBtn) {
+            closeAllTipsBtn.addEventListener('click', () => this.hideAllTips());
+        }
+        if (allTipsModal) {
+            // Close modal when clicking outside
+            allTipsModal.addEventListener('click', (e) => {
+                if (e.target.id === 'allTipsModal') {
+                    this.hideAllTips();
+                }
+            });
+        }
     }
     
     /**
@@ -795,7 +796,7 @@ class QadaTracker {
      * Show a random tip
      */
     showRandomTip() {
-        this.currentTipIndex = Math.floor(Math.random() * this.tips.length);
+        this.currentTipIndex = Math.floor(Math.random() * this.guidanceTips.length);
         this.displayTip();
     }
     
@@ -803,7 +804,7 @@ class QadaTracker {
      * Show next tip in sequence
      */
     showNewTip() {
-        this.currentTipIndex = (this.currentTipIndex + 1) % this.tips.length;
+        this.currentTipIndex = (this.currentTipIndex + 1) % this.guidanceTips.length;
         this.displayTip();
     }
     
@@ -811,13 +812,78 @@ class QadaTracker {
      * Display the current tip
      */
     displayTip() {
-        const tip = this.tips[this.currentTipIndex];
+        const tip = this.guidanceTips[this.currentTipIndex];
         const tipContent = document.getElementById('tipContent');
+        const tipNumber = document.getElementById('tipNumber');
         
-        tipContent.innerHTML = `
-            <p class="tip-text">${tip.text}</p>
-            <p class="tip-encouragement">${tip.encouragement}</p>
-        `;
+        if (tipContent) {
+            tipContent.innerHTML = this.formatTipText(tip);
+        }
+        if (tipNumber) {
+            tipNumber.textContent = `Tip ${this.currentTipIndex + 1} of ${this.guidanceTips.length}`;
+        }
+    }
+    
+    /**
+     * Format tip text with markdown-like styling
+     */
+    formatTipText(text) {
+        return text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>')
+            .replace(/•/g, '<br>•');
+    }
+    
+    /**
+     * Start automatic tip rotation
+     */
+    startTipRotation() {
+        this.tipRotationInterval = setInterval(() => {
+            this.showNewTip();
+        }, 20000); // 20 seconds
+    }
+    
+    /**
+     * Stop tip rotation
+     */
+    stopTipRotation() {
+        if (this.tipRotationInterval) {
+            clearInterval(this.tipRotationInterval);
+            this.tipRotationInterval = null;
+        }
+    }
+    
+    /**
+     * Show all tips in expanded view
+     */
+    showAllTips() {
+        const modal = document.getElementById('allTipsModal');
+        const modalContent = document.getElementById('allTipsContent');
+        
+        if (modal && modalContent) {
+            let tipsHtml = '';
+            this.guidanceTips.forEach((tip, index) => {
+                tipsHtml += `
+                    <div class="tip-item">
+                        <div class="tip-number">Tip ${index + 1}</div>
+                        <div class="tip-content">${this.formatTipText(tip)}</div>
+                    </div>
+                `;
+            });
+            
+            modalContent.innerHTML = tipsHtml;
+            modal.style.display = 'block';
+        }
+    }
+    
+    /**
+     * Hide all tips modal
+     */
+    hideAllTips() {
+        const modal = document.getElementById('allTipsModal');
+        if (modal) {
+            modal.style.display = 'none';
+        }
     }
     
     /**
