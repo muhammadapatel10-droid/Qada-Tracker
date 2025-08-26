@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Qada Tracker - Islamic Prayer Tracker</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/feather-icons/4.29.0/feather.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <svg class="title-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12,6 12,12 16,14"></polyline>
+                    </svg>
+                    Qada Tracker
+                </h1>
+                <p class="subtitle">Track and complete your missed prayers</p>
+            </div>
+        </header>
+
+        <!-- Stats Section -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-number" id="totalMissed">0</div>
+                <div class="stat-label">Total Missed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingPrayers">0</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedPrayers">0</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <!-- Add Prayer Section -->
+        <div class="add-prayer-section">
+            <h2 class="section-title">Add Missed Prayer</h2>
+            <div class="add-prayer-form">
+                <div class="form-group">
+                    <label for="prayerSelect" class="form-label">Select Prayer</label>
+                    <select id="prayerSelect" class="form-select">
+                        <option value="">Choose a prayer...</option>
+                        <option value="Fajr">Fajr (Dawn)</option>
+                        <option value="Dhuhr">Dhuhr (Noon)</option>
+                        <option value="Asr">Asr (Afternoon)</option>
+                        <option value="Maghrib">Maghrib (Sunset)</option>
+                        <option value="Isha">Isha (Night)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="dateInput" class="form-label">Date Missed</label>
+                    <input type="date" id="dateInput" class="form-input">
+                </div>
+                <button id="addPrayerBtn" class="btn btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    Add Prayer
+                </button>
+            </div>
+        </div>
+
+        <!-- Pending Prayers Section -->
+        <div class="prayers-section">
+            <div class="section-header">
+                <h2 class="section-title">Pending Prayers</h2>
+                <div class="section-actions">
+                    <button id="clearAllBtn" class="btn btn-secondary" style="display: none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3,6 5,6 21,6"></polyline>
+                            <path d="M19,6V20A2,2 0 0,1 17,20H7A2,2 0 0,1 5,20V6M8,6V4A2,2 0 0,1 10,2H14A2,2 0 0,1 16,2V4"></path>
+                        </svg>
+                        Clear All
+                    </button>
+                </div>
+            </div>
+            <div id="prayersList" class="prayers-list">
+                <div class="empty-state">
+                    <svg class="empty-icon" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 12l2 2 4-4"></path>
+                        <path d="M21 12c.552 0 1-.449 1-1V5c0-.552-.448-1-1-1H3c-.552 0-1 .448-1 1v6c0 .551.448 1 1 1h18z"></path>
+                        <path d="M21 17c0 .552-.448 1-1 1H3c-.552 0-1-.448-1-1v-2c0-.552.448-1 1-1h18c.552 0 1 .448 1 1v2z"></path>
+                    </svg>
+                    <p class="empty-text">No pending prayers</p>
+                    <p class="empty-subtext">Add a missed prayer to get started</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="tips-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 1v6m0 6v6m11-7h-6m-6 0H1"></path>
+                </svg>
+                Spiritual Guidance
+            </h2>
+            <div id="tipContent" class="tip-content">
+                <p class="tip-text">Remember, making up missed prayers (Qada) is an obligation. Start with the oldest missed prayers first and be consistent in your efforts.</p>
+                <p class="tip-encouragement">May Allah accept your prayers and make it easy for you. 🤲</p>
+            </div>
+            <button id="newTipBtn" class="btn btn-outline">Get New Tip</button>
+        </div>
+
+        <!-- Data Management Section -->
+        <div class="data-section">
+            <h2 class="section-title">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14,2 14,8 20,8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10,9 9,9 8,9"></polyline>
+                </svg>
+                Data Management
+            </h2>
+            <div class="data-actions">
+                <button id="exportBtn" class="btn btn-outline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7,10 12,15 17,10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    Export Data
+                </button>
+                <button id="importBtn" class="btn btn-outline">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17,8 12,3 7,8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    Import Data
+                </button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
