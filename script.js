@@ -6,12 +6,16 @@
 class QadaTracker {
     constructor() {
         // Initialize storage keys
-        this.STORAGE_KEY = 'qada_tracker_data';
-        this.STATS_KEY = 'qada_tracker_stats';
+        this.USERS_KEY = 'qada_tracker_users';
+        this.CURRENT_USER_KEY = 'qada_tracker_current_user';
+        this.currentUser = null;
         
-        // Initialize prayer data
-        this.prayers = this.loadPrayers();
-        this.stats = this.loadStats();
+        // Check authentication first
+        this.currentUser = this.getCurrentUser();
+        
+        // Initialize prayer data (user-specific)
+        this.prayers = [];
+        this.stats = { totalMissed: 0, completed: 0 };
         
         // Pagination settings
         this.displayedPrayersCount = 0;
@@ -45,6 +49,10 @@ class QadaTracker {
         this.tipRotationInterval = null;
         
         // Bind methods
+        // Bind methods
+        this.login = this.login.bind(this);
+        this.signup = this.signup.bind(this);
+        this.logout = this.logout.bind(this);
         this.addPrayer = this.addPrayer.bind(this);
         this.bulkAddPrayers = this.bulkAddPrayers.bind(this);
         this.quickAddPrayers = this.quickAddPrayers.bind(this);
@@ -53,13 +61,241 @@ class QadaTracker {
         this.clearAllPrayers = this.clearAllPrayers.bind(this);
         this.loadMorePrayers = this.loadMorePrayers.bind(this);
         this.exportData = this.exportData.bind(this);
-        this.importData = this.importData.bind(this);
         this.showNewTip = this.showNewTip.bind(this);
         this.switchTab = this.switchTab.bind(this);
         
         // Initialize app
+        this.initAuth();
+        if (this.currentUser) {
+            this.loadUserData();
+            this.init();
+            this.startTipRotation();
+            this.showMainApp();
+        } else {
+            this.showAuthScreen();
+        }
+    }
+    
+    /**
+     * Initialize authentication system
+     */
+    initAuth() {
+        this.setupAuthEventListeners();
+    }
+    
+    /**
+     * Setup authentication event listeners
+     */
+    setupAuthEventListeners() {
+        // Login form
+        document.getElementById('loginBtn').addEventListener('click', this.login);
+        document.getElementById('loginPassword').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') this.login();
+        });
+        
+        // Signup form
+        document.getElementById('signupBtn').addEventListener('click', this.signup);
+        document.getElementById('confirmPassword').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') this.signup();
+        });
+        
+        // Form switching
+        document.getElementById('showSignupBtn').addEventListener('click', () => {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        });
+        document.getElementById('showLoginBtn').addEventListener('click', () => {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        });
+        
+        // Logout
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', this.logout);
+        }
+    }
+    
+    /**
+     * Get current logged in user
+     */
+    getCurrentUser() {
+        const currentUser = localStorage.getItem(this.CURRENT_USER_KEY);
+        return currentUser ? JSON.parse(currentUser) : null;
+    }
+    
+    /**
+     * Get all users
+     */
+    getUsers() {
+        const users = localStorage.getItem(this.USERS_KEY);
+        return users ? JSON.parse(users) : {};
+    }
+    
+    /**
+     * Save users to localStorage
+     */
+    saveUsers(users) {
+        localStorage.setItem(this.USERS_KEY, JSON.stringify(users));
+    }
+    
+    /**
+     * Login user
+     */
+    login() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        
+        if (!username || !password) {
+            this.showToast('Please enter both username and password', 'warning');
+            return;
+        }
+        
+        const users = this.getUsers();
+        const user = users[username];
+        
+        if (!user || user.password !== password) {
+            this.showToast('Invalid username or password', 'error');
+            return;
+        }
+        
+        this.currentUser = { username };
+        localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(this.currentUser));
+        
+        this.loadUserData();
+        this.showMainApp();
         this.init();
         this.startTipRotation();
+        
+        this.showToast(`Welcome back, ${username}!`, 'success');
+    }
+    
+    /**
+     * Sign up new user
+     */
+    signup() {
+        const username = document.getElementById('signupUsername').value.trim();
+        const password = document.getElementById('signupPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        
+        if (!username || !password || !confirmPassword) {
+            this.showToast('Please fill in all fields', 'warning');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            this.showToast('Passwords do not match', 'error');
+            return;
+        }
+        
+        if (username.length < 3) {
+            this.showToast('Username must be at least 3 characters', 'warning');
+            return;
+        }
+        
+        if (password.length < 4) {
+            this.showToast('Password must be at least 4 characters', 'warning');
+            return;
+        }
+        
+        const users = this.getUsers();
+        
+        if (users[username]) {
+            this.showToast('Username already exists', 'error');
+            return;
+        }
+        
+        users[username] = { password, prayers: [], stats: { totalMissed: 0, completed: 0 } };
+        this.saveUsers(users);
+        
+        this.currentUser = { username };
+        localStorage.setItem(this.CURRENT_USER_KEY, JSON.stringify(this.currentUser));
+        
+        this.prayers = [];
+        this.stats = { totalMissed: 0, completed: 0 };
+        
+        this.showMainApp();
+        this.init();
+        this.startTipRotation();
+        
+        this.showToast(`Account created successfully! Welcome, ${username}!`, 'success');
+    }
+    
+    /**
+     * Logout user
+     */
+    logout() {
+        const confirmation = confirm('Are you sure you want to log out?');
+        if (!confirmation) return;
+        
+        this.stopTipRotation();
+        localStorage.removeItem(this.CURRENT_USER_KEY);
+        this.currentUser = null;
+        this.prayers = [];
+        this.stats = { totalMissed: 0, completed: 0 };
+        
+        this.showAuthScreen();
+        this.showToast('Logged out successfully', 'success');
+    }
+    
+    /**
+     * Load user-specific data
+     */
+    loadUserData() {
+        if (!this.currentUser) return;
+        
+        const users = this.getUsers();
+        const userData = users[this.currentUser.username];
+        
+        if (userData) {
+            this.prayers = userData.prayers || [];
+            this.stats = userData.stats || { totalMissed: 0, completed: 0 };
+        }
+    }
+    
+    /**
+     * Save user-specific data
+     */
+    saveUserData() {
+        if (!this.currentUser) return;
+        
+        const users = this.getUsers();
+        if (!users[this.currentUser.username]) {
+            users[this.currentUser.username] = { password: '', prayers: [], stats: { totalMissed: 0, completed: 0 } };
+        }
+        
+        users[this.currentUser.username].prayers = this.prayers;
+        users[this.currentUser.username].stats = this.stats;
+        this.saveUsers(users);
+    }
+    
+    /**
+     * Show authentication screen
+     */
+    showAuthScreen() {
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+        
+        // Clear form fields
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+        document.getElementById('signupUsername').value = '';
+        document.getElementById('signupPassword').value = '';
+        document.getElementById('confirmPassword').value = '';
+    }
+    
+    /**
+     * Show main application
+     */
+    showMainApp() {
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'block';
+        
+        // Update welcome message
+        const welcomeText = document.getElementById('welcomeText');
+        if (welcomeText && this.currentUser) {
+            welcomeText.textContent = `Assalamu Alaikum, ${this.currentUser.username}!`;
+        }
     }
     
     /**
@@ -109,10 +345,6 @@ class QadaTracker {
         
         // Data management
         document.getElementById('exportBtn').addEventListener('click', this.exportData);
-        document.getElementById('importBtn').addEventListener('click', () => {
-            document.getElementById('importFile').click();
-        });
-        document.getElementById('importFile').addEventListener('change', this.importData);
         
         // Tips
         document.getElementById('newTipBtn').addEventListener('click', this.showNewTip);
@@ -190,15 +422,10 @@ class QadaTracker {
     }
     
     /**
-     * Save prayers to localStorage
+     * Save prayers to user data
      */
     savePrayers() {
-        try {
-            localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.prayers));
-        } catch (error) {
-            console.error('Error saving prayers:', error);
-            this.showToast('Error saving prayers', 'error');
-        }
+        this.saveUserData();
     }
     
     /**
@@ -216,14 +443,10 @@ class QadaTracker {
     }
     
     /**
-     * Save stats to localStorage
+     * Save stats to user data
      */
     saveStats() {
-        try {
-            localStorage.setItem(this.STATS_KEY, JSON.stringify(this.stats));
-        } catch (error) {
-            console.error('Error saving stats:', error);
-        }
+        this.saveUserData();
     }
     
     /**
@@ -890,12 +1113,45 @@ class QadaTracker {
      * Export data as JSON file
      */
     exportData() {
+        if (!this.currentUser) {
+            this.showToast('Please log in to export data', 'warning');
+            return;
+        }
+        
+        if (this.prayers.length === 0 && this.stats.completed === 0) {
+            this.showToast('No data to export', 'warning');
+            return;
+        }
+        
         try {
+            const today = new Date();
+            const hijriDate = this.gregorianToHijri(today);
+            
             const data = {
+                username: this.currentUser.username,
                 prayers: this.prayers,
-                stats: this.stats,
-                exportDate: new Date().toISOString(),
-                version: '1.0'
+                stats: {
+                    totalMissed: this.stats.totalMissed,
+                    pending: this.prayers.length,
+                    completed: this.stats.completed
+                },
+                summary: {
+                    totalPrayers: this.stats.totalMissed,
+                    pendingPrayers: this.prayers.length,
+                    completedPrayers: this.stats.completed,
+                    progressPercentage: this.stats.totalMissed > 0 ? Math.round((this.stats.completed / this.stats.totalMissed) * 100) : 0
+                },
+                exportedOn: {
+                    gregorian: today.toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    }),
+                    hijri: `${hijriDate.day} ${hijriDate.monthName} ${hijriDate.year} AH`,
+                    timestamp: today.toISOString()
+                },
+                appVersion: '2.0'
             };
             
             const dataStr = JSON.stringify(data, null, 2);
@@ -904,7 +1160,7 @@ class QadaTracker {
             const url = URL.createObjectURL(dataBlob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `qada-tracker-backup-${new Date().toISOString().split('T')[0]}.json`;
+            link.download = `qada-tracker-${this.currentUser.username}-${today.toISOString().split('T')[0]}.json`;
             
             document.body.appendChild(link);
             link.click();
@@ -912,85 +1168,13 @@ class QadaTracker {
             
             URL.revokeObjectURL(url);
             
-            this.showToast('Data exported successfully! 📥');
+            this.showToast('Backup exported successfully! 📥');
         } catch (error) {
             console.error('Export error:', error);
             this.showToast('Error exporting data', 'error');
         }
     }
     
-    /**
-     * Import data from JSON file
-     * @param {Event} event - File input change event
-     */
-    importData(event) {
-        const file = event.target.files[0];
-        
-        if (!file) return;
-        
-        // Validate file type
-        if (!file.name.endsWith('.json')) {
-            this.showToast('Please select a JSON file', 'warning');
-            return;
-        }
-        
-        const reader = new FileReader();
-        
-        reader.onload = (e) => {
-            try {
-                const data = JSON.parse(e.target.result);
-                
-                // Validate data structure
-                if (!data.prayers || !Array.isArray(data.prayers)) {
-                    throw new Error('Invalid data format: prayers array missing');
-                }
-                
-                if (!data.stats || typeof data.stats !== 'object') {
-                    throw new Error('Invalid data format: stats object missing');
-                }
-                
-                // Confirm import
-                const confirmation = confirm(
-                    `This will replace your current data with ${data.prayers.length} prayers and ${data.stats.completed} completed prayers. Continue?`
-                );
-                
-                if (!confirmation) return;
-                
-                // Import data
-                this.prayers = data.prayers.map(prayer => ({
-                    ...prayer,
-                    id: prayer.id || this.generateId() // Ensure all prayers have IDs
-                }));
-                
-                this.stats = {
-                    totalMissed: data.stats.totalMissed || 0,
-                    completed: data.stats.completed || 0
-                };
-                
-                // Reset pagination and update UI
-                this.displayedPrayersCount = 0;
-                this.savePrayers();
-                this.saveStats();
-                this.renderPrayers();
-                this.updateStats();
-                
-                this.showToast('Data imported successfully! 📤');
-                
-            } catch (error) {
-                console.error('Import error:', error);
-                this.showToast('Error importing data: ' + error.message, 'error');
-            }
-        };
-        
-        reader.onerror = () => {
-            this.showToast('Error reading file', 'error');
-        };
-        
-        reader.readAsText(file);
-        
-        // Reset file input
-        event.target.value = '';
-    }
     
     /**
      * Show toast notification
