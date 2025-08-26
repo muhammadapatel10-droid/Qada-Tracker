@@ -277,7 +277,12 @@ class QadaTracker {
         
         // Add to prayers array (sorted by date, oldest first)
         this.prayers.push(prayer);
-        this.prayers.sort((a, b) => new Date(a.date) - new Date(b.date));
+        this.prayers.sort((a, b) => {
+            if (!a.date && !b.date) return 0;
+            if (!a.date) return 1;
+            if (!b.date) return -1;
+            return new Date(a.date) - new Date(b.date);
+        });
         
         // Update stats
         this.stats.totalMissed++;
@@ -369,7 +374,12 @@ class QadaTracker {
         
         // Add to prayers array and sort
         this.prayers = this.prayers.concat(newPrayers);
-        this.prayers.sort((a, b) => new Date(a.date) - new Date(b.date));
+        this.prayers.sort((a, b) => {
+            if (!a.date && !b.date) return 0;
+            if (!a.date) return 1;
+            if (!b.date) return -1;
+            return new Date(a.date) - new Date(b.date);
+        });
         
         // Update stats
         this.stats.totalMissed += newPrayers.length;
@@ -416,32 +426,29 @@ class QadaTracker {
         
         if (!confirmation) return;
         
-        // Generate prayers starting from today going backwards
+        // Generate prayers without specific dates (just prayer names)
         const newPrayers = [];
-        const today = new Date();
-        let dateOffset = 0;
         
         Object.entries(prayerCounts).forEach(([prayerName, count]) => {
             for (let i = 0; i < count; i++) {
-                const prayerDate = new Date(today);
-                prayerDate.setDate(today.getDate() - dateOffset);
-                const dateString = prayerDate.toISOString().split('T')[0];
-                
                 newPrayers.push({
                     id: this.generateId(),
                     name: prayerName,
-                    date: dateString,
+                    date: null, // No specific date for quick add
                     addedAt: new Date().toISOString(),
                     completed: false
                 });
-                
-                dateOffset++;
             }
         });
         
         // Add to prayers array and sort
         this.prayers = this.prayers.concat(newPrayers);
-        this.prayers.sort((a, b) => new Date(a.date) - new Date(b.date));
+        this.prayers.sort((a, b) => {
+            if (!a.date && !b.date) return 0;
+            if (!a.date) return 1;
+            if (!b.date) return -1;
+            return new Date(a.date) - new Date(b.date);
+        });
         
         // Update stats
         this.stats.totalMissed += newPrayers.length;
@@ -531,7 +538,7 @@ class QadaTracker {
     }
     
     /**
-     * Clear all pending prayers
+     * Clear all pending prayers by marking them as completed
      */
     clearAllPrayers() {
         if (this.prayers.length === 0) {
@@ -540,10 +547,14 @@ class QadaTracker {
         }
         
         const confirmation = confirm(
-            `Are you sure you want to clear all ${this.prayers.length} pending prayers? This action cannot be undone.`
+            'This means you have completed all remaining prayers. Are you sure?'
         );
         
         if (!confirmation) return;
+        
+        // Mark all prayers as completed
+        const completedCount = this.prayers.length;
+        this.stats.completed += completedCount;
         
         // Clear prayers array
         this.prayers = [];
@@ -551,10 +562,11 @@ class QadaTracker {
         // Reset pagination and update UI
         this.displayedPrayersCount = 0;
         this.savePrayers();
+        this.saveStats();
         this.renderPrayers();
         this.updateStats();
         
-        this.showToast('All pending prayers cleared');
+        this.showToast(`Marked ${completedCount} prayers as completed! 🎉`);
     }
     
     /**
@@ -617,6 +629,9 @@ class QadaTracker {
      */
     formatDate(dateString) {
         try {
+            if (!dateString) {
+                return 'No specific date';
+            }
             const date = new Date(dateString);
             const gregorian = date.toLocaleDateString('en-US', {
                 year: 'numeric',
@@ -630,7 +645,7 @@ class QadaTracker {
             
             return `${gregorian} (${hijriString})`;
         } catch (error) {
-            return dateString;
+            return dateString || 'No specific date';
         }
     }
     
@@ -641,6 +656,9 @@ class QadaTracker {
      */
     getRelativeTime(dateString) {
         try {
+            if (!dateString) {
+                return 'Added via Quick Add';
+            }
             const date = new Date(dateString);
             const now = new Date();
             const diffTime = now - date;

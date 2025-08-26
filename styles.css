@@ -6,13 +6,15 @@
 }
 
 :root {
-    /* Islamic-themed color palette */
-    --primary-color: #2E8B57; /* Sea Green */
-    --primary-light: #90EE90; /* Light Green */
-    --primary-dark: #1F5F3F; /* Dark Green */
-    --secondary-color: #4682B4; /* Steel Blue */
-    --secondary-light: #87CEEB; /* Sky Blue */
-    --accent-color: #DAA520; /* Goldenrod */
+    /* New color palette */
+    --background-color: #F5F9F6;
+    --header-color: #00695C;
+    --card-color: #FFFFFF;
+    --primary-color: #388E3C;
+    --delete-color: #E53935;
+    --secondary-color: #546E7A;
+    --text-main: #2C3E50;
+    --text-secondary: #607D8B;
     
     /* Neutral colors */
     --white: #FFFFFF;
@@ -28,16 +30,16 @@
     --gray-900: #0F172A;
     
     /* Semantic colors */
-    --success-color: #10B981;
+    --success-color: #388E3C;
     --warning-color: #F59E0B;
-    --error-color: #EF4444;
+    --error-color: #E53935;
     
     /* Prayer colors */
-    --fajr-color: #87CEFA;
-    --dhuhr-color: #FFD700;
-    --asr-color: #FFA500;
-    --maghrib-color: #FF6347;
-    --isha-color: #9370DB;
+    --fajr-color: #42A5F5;
+    --dhuhr-color: #FDD835;
+    --asr-color: #FB8C00;
+    --maghrib-color: #E53935;
+    --isha-color: #8E24AA;
     
     /* Typography */
     --font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -81,8 +83,8 @@ body {
     font-family: var(--font-family);
     font-size: var(--font-size-base);
     line-height: 1.5;
-    color: var(--gray-800);
-    background: linear-gradient(135deg, var(--gray-50) 0%, var(--primary-light) 100%);
+    color: var(--text-main);
+    background: var(--background-color);
     min-height: 100vh;
 }
 
@@ -99,11 +101,11 @@ body {
 }
 
 .header-content {
-    background: var(--white);
+    background: var(--header-color);
     padding: var(--spacing-8);
     border-radius: var(--border-radius-xl);
     box-shadow: var(--shadow-lg);
-    border: 2px solid var(--primary-color);
+    color: var(--white);
 }
 
 .title {
@@ -113,7 +115,7 @@ body {
     gap: var(--spacing-3);
     font-size: var(--font-size-3xl);
     font-weight: 600;
-    color: var(--primary-color);
+    color: var(--white);
     margin-bottom: var(--spacing-2);
 }
 
@@ -123,7 +125,7 @@ body {
 
 .subtitle {
     font-size: var(--font-size-lg);
-    color: var(--gray-600);
+    color: rgba(255, 255, 255, 0.8);
     font-weight: 300;
 }
 
@@ -136,11 +138,11 @@ body {
 }
 
 .stat-card {
-    background: var(--white);
+    background: var(--card-color);
     padding: var(--spacing-6);
     border-radius: var(--border-radius-lg);
     text-align: center;
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     border-left: 4px solid var(--primary-color);
     transition: transform var(--transition-fast);
 }
@@ -158,16 +160,16 @@ body {
 
 .stat-label {
     font-size: var(--font-size-sm);
-    color: var(--gray-600);
+    color: var(--text-secondary);
     font-weight: 500;
 }
 
 /* Tab Navigation */
 .tab-navigation {
     display: flex;
-    background: var(--white);
+    background: var(--card-color);
     border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     margin-bottom: var(--spacing-6);
     padding: var(--spacing-2);
     gap: var(--spacing-1);
@@ -181,7 +183,7 @@ body {
     padding: var(--spacing-3) var(--spacing-4);
     border: none;
     background: transparent;
-    color: var(--gray-600);
+    color: var(--text-secondary);
     font-size: var(--font-size-sm);
     font-weight: 500;
     border-radius: var(--border-radius-md);
@@ -193,7 +195,7 @@ body {
 
 .tab-btn:hover {
     background: var(--gray-100);
-    color: var(--gray-800);
+    color: var(--text-main);
 }
 
 .tab-btn.active {
@@ -227,10 +229,10 @@ body {
 .prayers-section,
 .tips-section,
 .data-section {
-    background: var(--white);
+    background: var(--card-color);
     padding: var(--spacing-6);
     border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
     margin-bottom: var(--spacing-6);
 }
 
@@ -240,7 +242,7 @@ body {
     gap: var(--spacing-2);
     font-size: var(--font-size-xl);
     font-weight: 600;
-    color: var(--gray-800);
+    color: var(--text-main);
     margin-bottom: var(--spacing-4);
 }
 
@@ -297,12 +299,13 @@ body {
     border-radius: var(--border-radius-md);
     cursor: pointer;
     transition: all var(--transition-fast);
-    background: var(--gray-50);
+    background: var(--white);
 }
 
 .checkbox-item:hover {
     border-color: var(--primary-color);
     background: var(--white);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .checkbox-item input[type="checkbox"] {
@@ -313,12 +316,12 @@ body {
 
 .checkbox-text {
     font-weight: 500;
-    color: var(--gray-700);
+    color: var(--text-main);
 }
 
 /* Quick Add Styles */
 .section-description {
-    color: var(--gray-600);
+    color: var(--text-secondary);
     margin-bottom: var(--spacing-5);
     font-size: var(--font-size-base);
     line-height: 1.6;
@@ -350,7 +353,7 @@ body {
 .form-label {
     font-size: var(--font-size-sm);
     font-weight: 500;
-    color: var(--gray-700);
+    color: var(--text-main);
     margin-bottom: var(--spacing-2);
 }
 
@@ -368,7 +371,7 @@ body {
 .form-input:focus {
     outline: none;
     border-color: var(--primary-color);
-    box-shadow: 0 0 0 3px rgb(46 139 87 / 0.1);
+    box-shadow: 0 0 0 3px rgba(56, 142, 60, 0.1);
 }
 
 /* Button Styles */
@@ -394,18 +397,18 @@ body {
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: var(--primary-dark);
+    background: #2E7D32;
     transform: translateY(-1px);
     box-shadow: var(--shadow-md);
 }
 
 .btn-secondary {
-    background: var(--gray-600);
+    background: var(--secondary-color);
     color: var(--white);
 }
 
 .btn-secondary:hover:not(:disabled) {
-    background: var(--gray-700);
+    background: #455A64;
 }
 
 .btn-outline {
@@ -425,7 +428,7 @@ body {
 }
 
 .btn-success:hover:not(:disabled) {
-    background: #059669;
+    background: #2E7D32;
 }
 
 .btn:disabled {
@@ -446,14 +449,15 @@ body {
     border: 2px solid var(--gray-200);
     border-radius: var(--border-radius-md);
     margin-bottom: var(--spacing-3);
-    background: var(--gray-50);
+    background: var(--white);
     transition: all var(--transition-fast);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .prayer-item:hover {
     border-color: var(--primary-color);
     background: var(--white);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .prayer-info {
@@ -463,7 +467,7 @@ body {
 .prayer-name {
     font-size: var(--font-size-lg);
     font-weight: 600;
-    color: var(--primary-color);
+    color: var(--text-main);
     margin-bottom: var(--spacing-1);
     display: flex;
     align-items: center;
@@ -486,7 +490,7 @@ body {
 
 .prayer-date {
     font-size: var(--font-size-sm);
-    color: var(--gray-600);
+    color: var(--text-secondary);
 }
 
 .prayer-actions {
@@ -509,13 +513,14 @@ body {
 .empty-text {
     font-size: var(--font-size-lg);
     font-weight: 500;
-    color: var(--gray-600);
+    color: var(--text-secondary);
     margin-bottom: var(--spacing-2);
 }
 
 .empty-subtext {
     font-size: var(--font-size-sm);
-    color: var(--gray-400);
+    color: var(--text-secondary);
+    opacity: 0.7;
 }
 
 /* Tips Section */
@@ -529,7 +534,7 @@ body {
 
 .tip-text {
     font-size: var(--font-size-base);
-    color: var(--gray-700);
+    color: var(--text-main);
     margin-bottom: var(--spacing-3);
     line-height: 1.6;
 }
